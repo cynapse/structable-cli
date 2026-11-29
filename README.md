@@ -111,7 +111,7 @@ structable --version
 structable guide | head
 ```
 
-If the shell can't find `structable`, add `~/.local/bin` to your `PATH` or use the full path. `structable --version` reports the CLI/MCP contract version with the packaged build, for example `0.2.0+1241`. Without valid build metadata, it reports the contract version alone, such as `0.2.0`. `BUILD-INFO.txt` records the release and source identity.
+If the shell can't find `structable`, add `~/.local/bin` to your `PATH` or use the full path. `structable --version` reports the CLI/MCP contract version with the packaged build, for example `0.2.0+1242`. Without valid build metadata, it reports the contract version alone, such as `0.2.0`. `BUILD-INFO.txt` records the release and source identity.
 
 ## Connect an AI agent over MCP
 

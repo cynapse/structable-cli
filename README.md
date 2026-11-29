@@ -15,8 +15,8 @@ This repository holds the release downloads and these instructions. The tool's s
 
 One executable, `structable`, with three ways in:
 
-- **Commands** for scripts and terminals: `describe`, `query`, `add-rows`, `upsert-rows`, `update-rows`, `rowdocs`, `transfer` (CSV and TSV import and export) and the rest, 18 in all. Add `--json` for machine-readable output.
-- **`structable mcp`**, a local stdio MCP server with the same 18 capabilities as tools, for AI agents.
+- **Commands** for scripts and terminals: `describe`, `query`, `add-rows`, `upsert-rows`, `update-rows`, `rowdocs`, `transfer` (CSV and TSV import and export) and the rest, 19 in all. Add `--json` for machine-readable output.
+- **`structable mcp`**, a local stdio MCP server with the same 19 capabilities as tools, for AI agents.
 - **`structable shell`**, an interactive session for exploring a document.
 
 Reads and writes are free. They don't need the Structable app or a Structable Pro subscription; Pro is about creating and editing in the Mac app.
@@ -111,7 +111,7 @@ structable --version
 structable guide | head
 ```
 
-If the shell can't find `structable`, add `~/.local/bin` to your `PATH` or use the full path. `structable --version` reports the CLI/MCP contract version with the packaged build, for example `0.1.0+1222`. Without valid build metadata, it reports the contract version alone, such as `0.1.0`. `BUILD-INFO.txt` records the release and source identity.
+If the shell can't find `structable`, add `~/.local/bin` to your `PATH` or use the full path. `structable --version` reports the CLI/MCP contract version with the packaged build, for example `0.2.0+1237`. Without valid build metadata, it reports the contract version alone, such as `0.2.0`. `BUILD-INFO.txt` records the release and source identity.
 
 ## Connect an AI agent over MCP
 
@@ -174,6 +174,18 @@ Omitted cells stay unchanged, `null` clears ordinary cells, and an empty `values
 Use the current `--expected-change-token` when the write depends on a read. Validation failure saves none of the request; save failures may leave partial or uncertain results, so reread and reconcile before retrying. Splitting larger work across calls does not make it one transaction.
 
 CSV/TSV `transfer` imports still create a document or append rows. They do not perform upsert or match records by another column. For an import workflow that needs upsert, map the records to the explicit RowID JSON shape first.
+
+## Multi Select values
+
+A Multi Select cell is a JSON array of option IDs, on writes and on reads. These examples use a document made from the Structable Field Sampler template, whose `Tags` column has the options `Planning`, `Finance`, `Research` and `Operations`:
+
+```sh
+structable create-document --output-path "$PWD/Sampler.structable" --template builtin.sampler
+structable add-rows "$PWD/Sampler.structable" --rows '[{"Name":"Grant report","Tags":["Planning","Finance"]}]'
+structable update-rows "$PWD/Sampler.structable" --selector '{"rowIDs":["smp002"]}' --values '{"Tags":{"add":["Research"]}}'
+```
+
+An array sets which options the cell holds; `[]` or `null` clears it. In `update-rows` (MCP `structable_update_rows`), `{"add":[...]}`, `{"remove":[...]}` or both change some options and keep the rest, so two writers never drop each other's options. Other row commands take the whole array. In CSV and TSV files a Multi Select cell is option IDs joined by `|`, such as `Planning|Finance`; write a literal `\` as `\\` and a literal `|` as `\|`.
 
 ## Document time context and date periods
 

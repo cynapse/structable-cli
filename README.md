@@ -111,7 +111,7 @@ structable --version
 structable guide | head
 ```
 
-If the shell can't find `structable`, add `~/.local/bin` to your `PATH` or use the full path. `structable --version` reports the CLI/MCP contract version with the packaged build, for example `0.2.0+1237`. Without valid build metadata, it reports the contract version alone, such as `0.2.0`. `BUILD-INFO.txt` records the release and source identity.
+If the shell can't find `structable`, add `~/.local/bin` to your `PATH` or use the full path. `structable --version` reports the CLI/MCP contract version with the packaged build, for example `0.2.0+1241`. Without valid build metadata, it reports the contract version alone, such as `0.2.0`. `BUILD-INFO.txt` records the release and source identity.
 
 ## Connect an AI agent over MCP
 
@@ -188,6 +188,16 @@ structable update-rows "$PWD/Sampler.structable" --selector '{"rowIDs":["smp001"
 Row `smp001` starts with `["Planning","Operations"]`; after the update its `Tags` read back `["Planning","Operations","Research"]`.
 
 An array sets which options the cell holds; `[]` or `null` clears it. In `update-rows` (MCP `structable_update_rows`), `{"add":[...]}`, `{"remove":[...]}` or both change some options and keep the rest, so two writers never drop each other's options. Other row commands take the whole array. In CSV and TSV files a Multi Select cell is option IDs joined by `|`, such as `Planning|Finance`; write a literal `\` as `\\` and a literal `|` as `\|`.
+
+## Selecting rows to update or delete
+
+`update-rows` and `delete-rows` (MCP `structable_update_rows` and `structable_delete_rows`) need a selector that names rows: `rowIDs`, or a `filter` with at least one condition. An empty selector, or a filter with no conditions such as `{"combination":"and","filters":[]}`, is refused, because it would match every row. Query first and act by the returned `rowIDs`. To change or delete every row on purpose, pass `{"allRows":true}` on its own:
+
+```sh
+structable delete-rows "$PWD/Sampler.structable" --selector '{"allRows":true}'
+```
+
+`allRows` beside `rowIDs`, a `filter` or a `limit` is refused as ambiguous.
 
 ## Document time context and date periods
 

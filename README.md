@@ -111,7 +111,7 @@ structable --version
 structable guide | head
 ```
 
-If the shell can't find `structable`, add `~/.local/bin` to your `PATH` or use the full path. `structable --version` reports the CLI/MCP contract version with the packaged build, for example `0.2.0+1242`. Without valid build metadata, it reports the contract version alone, such as `0.2.0`. `BUILD-INFO.txt` records the release and source identity.
+If the shell can't find `structable`, add `~/.local/bin` to your `PATH` or use the full path. `structable --version` reports the CLI/MCP contract version with the packaged build, for example `0.2.0+1244`. Without valid build metadata, it reports the contract version alone, such as `0.2.0`. `BUILD-INFO.txt` records the release and source identity.
 
 ## Connect an AI agent over MCP
 
@@ -198,6 +198,12 @@ structable delete-rows "$PWD/Sampler.structable" --selector '{"allRows":true}'
 ```
 
 `allRows` beside `rowIDs`, a `filter` or a `limit` is refused as ambiguous.
+
+## Reading and replacing long rowdocs
+
+`rowdocs --action read` (MCP `structable_rowdocs`) returns a long rowdoc in chunks of 4,096 bytes. A read that stops before the end has `complete: false` and a `next` object for the following chunk. Its `bodyDigest` is `partial:sha256:<hex>`; the read that completes returns `sha256:<hex>`.
+
+A partial digest can't replace the whole body. A write guarded by one is refused with `unsupported_operation` and nothing is saved, so an edited first chunk can't cut off the rest of the rowdoc. To replace the body, follow `next` unchanged until `complete` is true, then write with the `bodyDigest` from that last read. To add text without reading the rest, `append` accepts the partial digest from your latest read.
 
 ## Document time context and date periods
 

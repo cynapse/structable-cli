@@ -182,8 +182,10 @@ A Multi Select cell is a JSON array of option IDs, on writes and on reads. These
 ```sh
 structable create-document --output-path "$PWD/Sampler.structable" --template builtin.sampler
 structable add-rows "$PWD/Sampler.structable" --rows '[{"Name":"Grant report","Tags":["Planning","Finance"]}]'
-structable update-rows "$PWD/Sampler.structable" --selector '{"rowIDs":["smp002"]}' --values '{"Tags":{"add":["Research"]}}'
+structable update-rows "$PWD/Sampler.structable" --selector '{"rowIDs":["smp001"]}' --values '{"Tags":{"add":["Research"]}}'
 ```
+
+Row `smp001` starts with `["Planning","Operations"]`; after the update its `Tags` read back `["Planning","Operations","Research"]`.
 
 An array sets which options the cell holds; `[]` or `null` clears it. In `update-rows` (MCP `structable_update_rows`), `{"add":[...]}`, `{"remove":[...]}` or both change some options and keep the rest, so two writers never drop each other's options. Other row commands take the whole array. In CSV and TSV files a Multi Select cell is option IDs joined by `|`, such as `Planning|Finance`; write a literal `\` as `\\` and a literal `|` as `\|`.
 
